@@ -11,6 +11,11 @@ output "nlb_ip" {
   value = google_compute_address.compute_address["elb-static-ip"].address
 }
 
+output "fortigate_image" {
+  value       = data.google_compute_image.fortigate.self_link
+  description = "FortiGate image selected for both instances"
+}
+
 # Debian VM outputs
 output "debian_vm_internal_ip" {
   value       = google_compute_address.compute_address["debian-vm-ip"].address

@@ -1,0 +1,31 @@
+
+project = "your-project-id"
+region = "us-west3"
+zone   = "us-west3-b"
+zone2  = "us-west3-c"
+
+# VPC Networks will use default values from variables.tf
+# Subnets will use default values from variables.tf
+
+# Prefixed to all resources
+prefix = "st-lab"
+
+# FortiGate image and instance type
+# "latest" selects the newest published image for the chosen license type.
+# Set "76" or "80" to select the latest patch in that FortiOS image family.
+fortigate_version      = "latest"
+fortigate_license_type = "payg" # "byol" for flex/byol licensing, "payg" for PAYG
+fortigate_machine_type = "c4-standard-4"
+fortigate_license_files = {
+  fgt1_instance = { name = null }
+  fgt2_instance = { name = null }
+}
+license_type = "payg" # can be byol, flex, or payg, make sure the license is correct for the sku
+flex_tokens  = ["token1", "token2"]
+admin_port   = 8443
+fgt_password = "Fortinet1234!"
+
+# Debian VM Configuration
+debian_vm_machine_type = "c4-standard-2"
+debian_vm_image        = "debian-cloud/debian-12"
+

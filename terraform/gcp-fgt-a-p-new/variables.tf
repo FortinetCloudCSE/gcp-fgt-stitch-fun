@@ -7,7 +7,27 @@ variable "prefix" {}
 
 # FortiGates
 variable "fortigate_machine_type" {}
-variable "fortigate_vm_image" {}
+
+variable "fortigate_version" {
+  type        = string
+  description = "FortiOS image family: latest for the newest published image, or a two-digit family such as 76 or 80 for its latest patch."
+  default     = "latest"
+
+  validation {
+    condition     = var.fortigate_version == "latest" || can(regex("^[0-9]{2}$", var.fortigate_version))
+    error_message = "fortigate_version must be latest or a two-digit FortiOS family such as 76 or 80."
+  }
+}
+
+variable "fortigate_license_type" {
+  type        = string
+  description = "FortiGate image licensing: byol for BYOL/FortiFlex, or payg for on-demand."
+
+  validation {
+    condition     = contains(["byol", "payg"], var.fortigate_license_type)
+    error_message = "fortigate_license_type must be byol or payg."
+  }
+}
 
 variable "fortigate_license_files" {}
 

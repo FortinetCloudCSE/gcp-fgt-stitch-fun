@@ -10,7 +10,7 @@ locals {
   vpc_networks = var.vpc_networks
 
   fortigate_machine_type  = var.fortigate_machine_type
-  fortigate_vm_image      = var.fortigate_vm_image
+  fortigate_vm_image      = data.google_compute_image.fortigate.self_link
   fortigate_license_files = var.fortigate_license_files
   flex_tokens             = var.flex_tokens
   license_type            = var.license_type
@@ -245,7 +245,7 @@ locals {
 
       metadata = {
         enable-oslogin = "TRUE"
-        user-data      = data.template_file.template_file["fgt1-template"].rendered
+        user-data      = templatefile("${path.module}/templates/fgt.tpl", local.template_files["fgt1-template"])
       }
       service_account_scopes    = ["cloud-platform"]
       allow_stopping_for_update = true
@@ -294,7 +294,7 @@ locals {
 
       metadata = {
         enable-oslogin = "TRUE"
-        user-data      = data.template_file.template_file["fgt2-template"].rendered
+        user-data      = templatefile("${path.module}/templates/fgt.tpl", local.template_files["fgt2-template"])
       }
       service_account_scopes    = ["cloud-platform"]
       allow_stopping_for_update = true
@@ -350,10 +350,10 @@ locals {
   template_files = {
     "fgt1-template" = {
       fgt_name         = "fgt1"
-      template_file    = "fgt.tpl"
       admin_port       = var.admin_port
       fgt_password     = var.fgt_password
       healthcheck_port = var.healthcheck_port
+      ha_netmask       = var.ha_netmask
       license_type     = var.license_type
       license_token    = local.flex_tokens[0] != "" ? local.flex_tokens[0] : null
       license_file     = local.fortigate_license_files["fgt1_instance"].name != null ? local.fortigate_license_files["fgt1_instance"].name : null
@@ -375,10 +375,10 @@ locals {
     }
     "fgt2-template" = {
       fgt_name         = "fgt2"
-      template_file    = "fgt.tpl"
       admin_port       = var.admin_port
       fgt_password     = var.fgt_password
       healthcheck_port = var.healthcheck_port
+      ha_netmask       = var.ha_netmask
       license_type     = var.license_type
       license_token    = local.flex_tokens[1] != "" ? local.flex_tokens[1] : null
       license_file     = local.fortigate_license_files["fgt2_instance"].name != null ? local.fortigate_license_files["fgt2_instance"].name : null

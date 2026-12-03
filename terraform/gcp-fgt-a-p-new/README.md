@@ -12,7 +12,8 @@ This terraform will deploy a High Availability pair of FortiGate VMs with 4 inte
    - `zone` - Primary availability zone (e.g., "us-central1-a")
    - `zone2` - Secondary availability zone (e.g., "us-central1-b")
    - `prefix` - A unique prefix for your resources
-   - `fortigate_vm_image` - FortiGate VM image
+   - `fortigate_version` - `latest` for the newest published FortiGate image, or a two-digit FortiOS family such as `76` or `80` for its latest patch
+   - `fortigate_license_type` - `byol` for BYOL/FortiFlex images, or `payg` for on-demand images
    - `fortigate_machine_type` - VM instance type
 1. Optionally customize VPC networks and subnets by uncommenting and modifying the `vpc_networks` and `subnets` variables in `terraform.tfvars`
 1. Run `terraform init`.
@@ -21,17 +22,19 @@ This terraform will deploy a High Availability pair of FortiGate VMs with 4 inte
 
 The prefix mentioned above is simply a memorable string of text to differentiate the resources deployed by this code.
 
+The image is selected from Fortinet's public GCP image project during each plan. Both FortiGates use the selected image, which is shown in the `fortigate_image` output. A newly published image may cause a subsequent plan to replace the FortiGate instances.
+
 ### Licensing
 
 There are three options for licensing the FortiGate VMs:
 
-"flex" (default) - Set license_type to "flex" and add two unused FortiFlex tokens to the "flex_tokens" variable.  Ensure you are using the BYOL FortiGate image.  For Example:
+"flex" (default) - Set license_type to "flex" and fortigate_license_type to "byol", then add two unused FortiFlex tokens to the "flex_tokens" variable. For example:
 
 ```sh
 flex_tokens = ["C5095E394QAZ3E640112", "DC65640C2QAZDD9CBC76"]
 ```
 
-"byol" - Set license_type to "byol" and copy two valid fortigate licenses into the local directory.  Ensure you are using the BYOL FortiGate image. Update terraform.tfvars with the names of the licenses.  For example:
+"byol" - Set license_type and fortigate_license_type to "byol", then copy two valid FortiGate licenses into the local directory. Update terraform.tfvars with the names of the licenses. For example:
 
 ```sh
 fortigate_license_files = {
@@ -40,7 +43,7 @@ fortigate_license_files = {
 }
 ```
 
-"payg" - Set license_type to "payg" and ensure that you are using the PAYG FortiGate Image  
+"payg" - Set license_type and fortigate_license_type to "payg".
 
 If you wish to deploy FortGates in only one zone, you can use the same value for "zone" and "zone2".
 
